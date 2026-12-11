@@ -1,7 +1,7 @@
 <template>
   <div class="container">
     <h1>🚀 Catálogo de Productos Full-Stack (Vue 3 + Laravel + MySQL)</h1>
-    <p class="subtitle">Despliegue Continuo con Docker Compose y GitHub Actions en AWS EC2 By Txema</p>
+    <p class="subtitle">Despliegue Continuo con Docker Compose y GitHub Actions en AWS EC2 By Txema De Miguel</p>
 
     <div v-if="loading" class="loading">Cargando datos desde la API...</div>
     <div v-else-if="error" class="error">{{ error }}</div>
