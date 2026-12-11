@@ -4,7 +4,7 @@ header('Content-Type: application/json; charset=utf-8');
 
 $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 
-if (str_rpos($uri, '/api/productos') !== false || $uri === '/api/productos') {
+if (strrpos($uri, '/api/productos') !== false || $uri === '/api/productos') {
     $db_password = trim(file_get_contents('/run/secrets/db_password'));
     try {
         $pdo = new PDO('mysql:host=db_mysql;dbname=daw_tienda', 'usuario_daw', $db_password);
