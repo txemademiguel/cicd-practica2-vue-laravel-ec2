@@ -1,0 +1,32 @@
+name: CD - Despliegue Full-Stack Vue + Laravel en AWS EC2
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+
+    steps:
+      - name: Descargar código fuente actualizado
+        uses: actions/checkout@v4
+
+      - name: Reconstruir y desplegar el stack multicontenedor
+        run: |
+          docker compose down
+          docker compose up -d --build --remove-orphans
+
+      - name: Ejecutar Migraciones y Seeders de prueba
+        run: |
+          docker compose exec -T backend_laravel php artisan migrate:fresh --seed --force || true
+
+      - name: Limpieza de imágenes residuales
+        run: |
+          docker image prune -f
+
+      - name: Comprobar estado final de los contenedores
+        run: |
+          docker compose ps

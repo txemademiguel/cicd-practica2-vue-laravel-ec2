@@ -1,0 +1,67 @@
+services:
+  # 1. Base de Datos MySQL 8.0
+  db_mysql:
+    image: mysql:8.0
+    container_name: contenedor_mysql_daw
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: daw_tienda
+      MYSQL_USER: usuario_daw
+      MYSQL_PASSWORD_FILE: /run/secrets/db_password
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
+    volumes:
+      - datos_mysql:/var/lib/mysql
+    networks:
+      - red_app
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # 2. Backend Laravel PHP-FPM
+  backend_laravel:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: contenedor_laravel_daw
+    restart: unless-stopped
+    environment:
+      DB_HOST: db_mysql
+      DB_DATABASE: daw_tienda
+      DB_USERNAME: usuario_daw
+    secrets:
+      - db_password
+    networks:
+      - red_app
+    depends_on:
+      db_mysql:
+        condition: service_healthy
+
+  # 3. Servidor Web Proxy Nginx
+  nginx_proxy:
+    image: nginx:alpine
+    container_name: contenedor_nginx_daw
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./backend:/var/www/html:ro
+    networks:
+      - red_app
+    depends_on:
+      - backend_laravel
+
+secrets:
+  db_password:
+    file: ./secrets/db_password.txt
+
+volumes:
+  datos_mysql:
+
+networks:
+  red_app:
+    driver: bridge
